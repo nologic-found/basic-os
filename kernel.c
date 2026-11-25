@@ -421,6 +421,7 @@ void writeFile(char *buffer, char *filename, int numberOfSectors)
  */
 void executeProgram(char *filename)
 {
+	/*Todo: segment will be replaced with param seg instead*/
 	int segment = USER_SEGMENT;
 	char buffer[MAX_FILE_BUFFER];
 	int sectorsRead = 0;
@@ -428,6 +429,7 @@ void executeProgram(char *filename)
 
 	readFile(filename, buffer, &sectorsRead);
 
+	/*Todo: find seg*/
 	if (sectorsRead <= 0)
 	{
 		printString("File not found\r\n");

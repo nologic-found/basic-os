@@ -3,6 +3,10 @@
  *
  * @author Kaitlyn, Cecilia, Bradley
  */
+#include <stdio.h>
+#include <unistd.h>
+#include <pthread.h>
+
 // Declare functions
 void printString(char *);
 void printChar(char);
@@ -15,16 +19,22 @@ void readFile(char *, char *, int *);
 void writeFile(char *, char *, int);
 void executeProgram(char *);
 void terminate();
+void handleTimerInterrupt(int, int)
 
 void putInMemory(int, int, char);
 void launchProgram(int);
+void makeTimerInterrupt();
+void returnFromTimer(int, int);
 
 main()
 {
 	char shellBuffer[13312]; // max file size
 	makeInterrupt21();
-	interrupt(0x21,8,"this is a test message","testmg",3);
-	interrupt(0x21,4,"shell",0,0);
+
+//	interrupt(0x21,8,"this is a test message","testmg",3);
+//	interrupt(0x21,4,"shell",0,0);
+
+	makeTimerInterrupt();
 	return 0;
 }
 
@@ -472,7 +482,15 @@ void writeFile(char *buffer, char *filename, int numberOfSectors) {
 	writeSector(dir, 2);
 }
 
-
+public void handleTimerInterrupt(int segment, int sp)
+{
+	while(1){
+		printChar('T');
+		printChar('i');
+		printChar('c');
+		returnFromTimer(segment, sp);
+	}
+}
 
 
 

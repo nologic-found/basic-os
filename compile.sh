@@ -1,6 +1,7 @@
 #!/bin/sh
 #Group: Kait Tucker, Cecilia Rosado, Bradley Chaurand
 
+
 #make an empty disk
 dd if=/dev/zero of=diskc.img bs=512 count=1000
 #compile the bootloader
@@ -41,11 +42,23 @@ as86 -o userlib.o userlib.asm
 ld86 -d -o tstpr2 tstpr2.o userlib.o
 ./loadFile tstpr2
 
-# run the simulator
-java -jar simulator.jar
-
-
 # command to run basic-os in qemu kvm
 # qemu-system-x86_64 -drive file=diskc.img,format=raw,if=ide -enable-kvm
 #
 # u need to have qemu installed first though to run
+
+# a little flag handler to run os in qemu vm when given -v
+while getopts ":v" option; do
+	case $option in
+		v)
+			# remove -enable-kvm flag to run as emulation. I think that should allow you 
+			# to inspect stuff like the regiters. It will also drop the warning:
+			# qemu-system-x86_64: warning: host doesn't support requested feature: CPUID.80000001H:ECX.svm [bit 2]
+			qemu-system-x86_64 -drive file=diskc.img,format=raw,if=ide -enable-kvm
+	esac
+done
+
+# run the simulator
+java -jar simulator.jar
+
+

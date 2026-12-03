@@ -43,3 +43,9 @@ ld86 -d -o tstpr2 tstpr2.o userlib.o
 
 # run the simulator
 java -jar simulator.jar
+
+
+# command to run basic-os in qemu kvm
+# qemu-system-x86_64 -drive file=diskc.img,format=raw,if=ide -enable-kvm
+#
+# u need to have qemu installed first though to run

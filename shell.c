@@ -1,11 +1,14 @@
-/* @author Cecilia */
+/* @author Cecilia, Bradley	 */
 int syscall();
 void dir();
+void copy(char*, char*, char*) ;
+void create(char *, char *);
 int mod(int, int);
 
 int main(){
 	char buffer[13312]; 	//stores file contents
-	char filename[7]; 	//stores 6 char filename and a null terminator
+	char filename1[7]; 	//stores 6 char filename and a null terminator
+	char filename2[7]; 	//stores 6 char filename and a null terminator
 	char user_input[100];   //stores command entered by user
 	int i = 0;    		//loop counter for getting the filename from user_input
 	int j = 0;		//loop counter for clearing arrays
@@ -16,7 +19,8 @@ int main(){
 
 		j = 0;
 		while(j < 7){
-			filename[j] = '\0'; 	//clear filename array before each new command
+			filename1[j] = '\0'; 	//clear filename array before each new command
+			filename2[j] = '\0'; 	//clear filename array before each new command
 			j++;
 		}
 
@@ -44,11 +48,11 @@ int main(){
 
 			// copy up to 6 chars of the filename from user input
 			while(i < 6 && user_input[i+5] != '\0'){
-				filename[i] = user_input[i+5];
+				filename1[i] = user_input[i+5];
 				i++;
 			}
 
-			filename[i] = '\0';  //add null terminator to filename
+			filename1[i] = '\0';  //add null terminator to filename
 
 			// make sure filename contains exacly 6 chars
 			if(user_input[11] != '\0' || user_input[10] == '\0'){
@@ -57,7 +61,7 @@ int main(){
 
 			else{
 				//read the file that user entered into buffer
-				syscall(3, filename, buffer, &sectorsRead);
+				syscall(3, filename1, buffer, &sectorsRead);
 
 				// checks if the file was successfully read, if so than display its contents
 				if(sectorsRead > 0){
@@ -80,11 +84,11 @@ int main(){
 
 			// copy up to 6 chars of filename from user input
 			while(i < 6 && user_input[i+5] != '\0'){
-				filename[i] = user_input[i+5];
+				filename1[i] = user_input[i+5];
 				i++;
 			}
 
-			filename[i] = '\0'; 	//add null terminator to filename
+			filename1[i] = '\0'; 	//add null terminator to filename
 
 			//make sure filename contains exactly 6 chars
 			if(user_input[11] != '\0' || user_input[10] == '\0'){
@@ -93,11 +97,11 @@ int main(){
 
 			else{
 				//read the program  that user entered into buffer
-				syscall(3, filename, buffer, &sectorsRead);
+				syscall(3, filename1, buffer, &sectorsRead);
 
 				// checks if program was found, if so then executes program
 				if(sectorsRead > 0){
-					syscall(4, filename);
+					syscall(4, filename1);
 				}
 
 				// error if program not found
@@ -112,17 +116,89 @@ int main(){
 			dir();
 		}
 
+		else if (user_input[0] == 'c' && user_input[1] == 'o' && user_input[2] == 'p' && user_input[3] == 'y' &&
+			(user_input[4] == ' ' || user_input[4] == '\0')){
+			
+			j = 5; /* Start after "copy "*/
+			while (user_input[j] == ' ')
+			{
+				j++;
+			}
+
+			/* copy up to 6 characters for the source filename */
+			i = 0;
+			while (i < 6 && user_input[j] != '\0' && user_input[j] != ' ' &&
+			       user_input[j] != '\n' && user_input[j] != '\r')
+			{
+				filename1[i] = user_input[j];
+				i++;
+				j++;
+			}
+			filename1[i] = '\0';
+
+			/* skip any characters past 6 in filename1*/
+			while (user_input[j] != '\0' && user_input[j] != ' ' &&
+			       user_input[j] != '\n' && user_input[j] != '\r')
+			{
+				j++;
+			}
+			/*skip spaces before filename2 */
+			while (user_input[j] == ' ')
+			{
+				j++;
+			}
+
+			/* same empty character parsing, but for filename2*/
+			i = 0;
+			while (i < 6 && user_input[j] != '\0' && user_input[j] != ' ' &&
+			       user_input[j] != '\n' && user_input[j] != '\r')
+			{
+				filename2[i] = user_input[j];
+				i++;
+				j++;
+			}
+			filename2[i] = '\0';
+
+			copy(filename1, filename2, buffer);
+		}
+
+		else if (user_input[0] == 'c' && user_input[1] == 'r' &&
+		         user_input[2] == 'e' && user_input[3] == 'a' &&
+		         user_input[4] == 't' && user_input[5] == 'e' &&
+		         (user_input[6] == ' ' || user_input[6] == '\0'))
+		{
+			/* Start after "create " and skip any extra spaces before the filename */
+			j = 7;
+			while (user_input[j] == ' ')
+			{
+				j++;
+			}
+
+			/* Copy up to 6 characters for the new file's name */
+			i = 0;
+			while (i < 6 && user_input[j] != '\0' && user_input[j] != ' ')
+			{
+				filename1[i] = user_input[j];
+				i++;
+				j++;
+			}
+			filename1[i] = '\0';
+
+			/* Execute the create command (validates empty filename inside create) */
+			create(filename1, buffer);
+		}
+
 		else if (user_input[0] == 'd' && user_input[1] == 'e' && user_input[2] == 'l' && (user_input[3] == ' ' || user_input[3] == '\0')){
 
 			i = 0;		//reset counter
 
 			// copy up to 6 chars of the filename from user input
 			while(i < 6 && user_input[i+4] != '\0'){
-				filename[i] = user_input[i+4];
+				filename1[i] = user_input[i+4];
 				i++;
 			}
 
-			filename[i] = '\0';  //add null terminator to filename
+			filename1[i] = '\0';  //add null terminator to filename
 
 			// make sure filename contains exacly 6 chars
 			if(user_input[10] != '\0' || user_input[9] == '\0'){
@@ -131,7 +207,7 @@ int main(){
 
 			else {
 				//read the file that user entered into buffer
-				syscall(7, filename, 0, 0);
+				syscall(7, filename1, 0, 0);
 
 			}
 		}
@@ -272,6 +348,108 @@ void dir(){
 	// print the file names
 	syscall(0, files);
 
+}
+
+void copy(char *filename1, char *filename2, char *buffer){
+	int sectorsRead = 0;
+
+	if (filename1[0] == '\0' || filename2[0] == '\0')
+	{
+		syscall(0, "Usage: copy <filename1> <filename2>\r\n", 0, 0);
+		return;
+	}
+
+	syscall(3,filename1, buffer, &sectorsRead); /* readfile */
+
+	if (sectorsRead > 0)
+	{
+		syscall(8, buffer, filename2, sectorsRead); /* writefile*/
+
+	}
+	else
+	{
+		syscall(0, "File not found.\r\n", 0, 0);
+	}
+}
+
+void create(char *filename, char *buffer)
+{
+	char line[80]; /* holds one line of keyboard input at a time */
+	int i = 0;   /* general loop counter */
+	int j = 0;  /* index for clearing and reading line */
+	int bufferLength = 0; /* total bytes currently stored in buffer */
+	int sectors = 0; /* number of 512-byte sectors needed on disk */
+
+	/* alert user if there is no filename given */
+	if (filename[0] == '\0')
+	{
+		syscall(0, "Usage: create <filename>\r\n", 0, 0);
+		return;
+	}
+
+	/* Keep prompting for lines until the user enters an empty line */
+	while (1)
+	{
+		/* Clear line buffer before reading new input */
+		j = 0;
+		while (j < 80)
+		{
+			line[j] = '\0';
+			j++;
+		}
+
+		syscall(0, "> ", 0, 0);
+		syscall(1, line, 0, 0);
+
+		/* exit out when user type enter on  an empty line */
+		if (line[0] == '\0')
+		{
+			break;
+		}
+
+		/* copy the line into buffer, but leave space for \r, \n, and \0 */
+		j = 0;
+		while (line[j] != '\0' && bufferLength < 13309)
+		{
+			buffer[bufferLength] = line[j];
+			bufferLength++;
+			j++;
+		}
+
+		/* append \r\n since readString terminates the line with \0 */
+		if (bufferLength < 13310)
+		{
+			buffer[bufferLength] = '\r';
+			bufferLength++;
+			buffer[bufferLength] = '\n';
+			bufferLength++;
+		}
+	}
+
+	/* count how many sectors are needed wihtout division
+	* division has caused a undefined symbol: idiv error before.
+	*/
+	sectors = 1;
+	i = bufferLength;
+	while (i >= 512)
+	{
+		i = i - 512;
+		sectors++;
+	}
+
+	/* make sure to not go over the directory maximum reference sector number*/
+	if (sectors > 26)
+	{
+		sectors = 26;
+	}
+
+	/* fill remainder of the last sector */
+	for (i = bufferLength; i < sectors * 512; i++)
+	{
+		buffer[i] = '\0';
+	}
+
+	syscall(8, buffer, filename, sectors);
 }
 
 int mod(int a, int b){

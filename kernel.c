@@ -90,7 +90,7 @@ void readString(char *line)
 
 	while (i < 80)
 	{
-		char key_pressed = interrupt(0x16, 0, 0, 0, 0);
+		key_pressed = interrupt(0x16, 0, 0, 0, 0);
 
 		if (key_pressed != enter_key && key_pressed != backspace)
 		{

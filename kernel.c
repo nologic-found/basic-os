@@ -44,8 +44,10 @@ main()
 	}
 
 	currentProcess = -1; 
-        makeTimerInterrupt();
         interrupt(0x21,4,"shell",0,0);
+        makeTimerInterrupt();
+
+	while(1){}
         return 0;
 }
 
@@ -338,10 +340,11 @@ void executeProgram(char *programName){
 		if(processActive[i] == 0){
 			break; //found available process entry
 		}
-	}	
-	
-	//restore the original data segment
+	}
+
 	restoreDataSegment(dataseg);
+	
+
 
 	//check if all process slots are being used
 	if(i == 8){
@@ -349,9 +352,8 @@ void executeProgram(char *programName){
 	}
 
 	//calculate the segment where the new program will be loaded
-	
 	segment = (i + 2) * 0x1000;
-	
+
 
 	// copy the program from the buffer into new segment
 	//each byte is copied into the new process's memory
@@ -364,16 +366,18 @@ void executeProgram(char *programName){
 	}
 	//launchProgram(0x2000);
 
+
 	//prepares the program for execution
 	initializeProgram(segment);
-	//switch data seg to the kernel data segment again so we can acess the global process table vars
+
 	dataseg = setKernelDataSegment();
-	
+
+	//initialize this process's saved stack pointer
+	processStackPointer[i] = 0xff00;
+
 	//mark this process table entry as active
 	//1 means process is now loaded and ready to be scheduled
 	processActive[i] = 1;
-	//initialize this process's saved stack pointer
-	processStackPointer[i] = 0xff00;
 
 	//rstore the original data segment
 	restoreDataSegment(dataseg);
@@ -539,17 +543,74 @@ void writeFile(char *buffer, char *filename, int numberOfSectors) {
 
 void handleTimerInterrupt(int segment, int sp)
 {
-        while(1){
-                printChar('T');
-                printChar('i');
-                printChar('c');
-                returnFromTimer(segment, sp);
-        }
+	int dataseg, i,j, s;
+//        while(1){
+//                printChar('T');
+//                printChar('i');
+//                printChar('c');
+//                returnFromTimer(segment, sp);
+//        }
+	dataseg = setKernelDataSegment();
+
+	for(i=0; i<8; i++)
+	{
+		// debug display
+		putInMemory(0xb800, 60*2 + i*4, i+0x30);
+		if(processActive[i] == 1)
+		{
+			putInMemory(0xb800, 60*2 + i*4, '1');
+		}else
+		{
+			putInMemory(0xb800, 60*2 + i*4, '0');
+		}
+	}
+
+	if(currentProcess != -1)
+	{
+		// save the outging stack pointer 
+		processStackPointer[currentProcess] = sp;
+	}
+
+	s = currentProcess;
+
+	// loop through 8 proccess' again in case shell didnt become an active process
+	for(j = 0; j<8; j++)
+	{
+		// find the next active program
+		s = s+1;
+		if(s == 8)
+		{
+			s = 0;
+		}
+
+		if(processActive[s] == 1)
+		{
+			// update the current process
+			currentProcess = s;
+
+			// the first free segment is going to be 0x2000-0x2fff
+			segment = (currentProcess+2)*0x1000;
+
+			//update the stack pointer 
+			sp = processStackPointer[currentProcess];
+			break;
+		}
+
+// this is defunct since I swithced to a for loop instead
+// but I wanted to keep it here in case we wanted to go back to a while loop later
+
+		// if we made it here then we looped through all of processStack and found no acitve proccesses 
+//		if(currentProcess == s)
+//		{
+//			break;
+//		}
+
+	}
+
+	restoreDataSegment(dataseg);
+	returnFromTimer(segment,sp);
+
 }
-
-
-
-
 
 
 

@@ -1,4 +1,6 @@
 /* @author Cecilia, Bradley	 */
+void enableInterrupts();
+
 int syscall();
 void dir();
 void copy(char*, char*, char*) ;
@@ -6,6 +8,8 @@ void create(char *, char *);
 int mod(int, int);
 
 int main(){
+	enableInterrupts();
+
 	char buffer[13312]; 	//stores file contents
 	char filename1[7]; 	//stores 6 char filename and a null terminator
 	char filename2[7]; 	//stores 6 char filename and a null terminator

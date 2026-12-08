@@ -21,6 +21,7 @@ void putInMemory(int, int, char);
 void launchProgram(int);
 void makeTimerInterrupt();
 void returnFromTimer(int, int);
+void enableInterrupts();
 
 // process table
 int processActive[8];
@@ -32,11 +33,14 @@ int p;
 
 main()
 {
-        char shellBuffer[13312]; // max file size
+	enableInterrupts();
         makeInterrupt21();
+
+        char shellBuffer[13312]; // max file size
 
 //      interrupt(0x21,8,"this is a test message","testmg",3);
 //      interrupt(0x21,4,"shell",0,0);
+
 
 	for(p = 0; p < 8; p++){
 		processActive[p] = 0; 
@@ -393,16 +397,18 @@ void executeProgram(char *programName){
 
 void terminate()
 {
-	char shell[6];
-	shell[0] = 's';
-	shell[1] = 'h';
-	shell[2] = 'e';
-	shell[3] = 'l';
-	shell[4] = 'l';
-	shell[5]= '\0';
-	
-	executeProgram(shell);
-	
+//	char shell[6];
+//	shell[0] = 's';
+//	shell[1] = 'h';
+//	shell[2] = 'e';
+//	shell[3] = 'l';
+//	shell[4] = 'l';
+//	shell[5]= '\0';
+//	executeProgram(shell);
+
+	dataseg = setKernelDataSegment;
+	processActive[currentProcess] = 0;
+	while(1){}
 }
 
 

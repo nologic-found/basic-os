@@ -54,3 +54,25 @@ How to verify:
 2. in the simulator application, select Hard Drive/CD C and choose the file diskc.img. Set cylinders to 63, heads to 255 and sectors to 1000.
 3. click Boot Disk C:
 4. After boot, shell prompt will show. To verify that its working at this stage, enter 'type messag' and press enter which will print out the contents of message.txt and then will return to the shell prompt. Then, type 'exec tstpr2' and press enter which will execute the program and then will return back to the shell prompt.
+
+# Project D
+Kait: developed writeSector(), dir command
+Cecilia: developed deleteFile(), writeFile(), del command
+Bradley: developed copy and create commands
+
+
+What the code does: 
+writeSector(): writes a 512-byte sector of data to a specified disk sector using a BIOS interrupt. It allows the operating system to save changes to the disk.
+
+dir command: displays the files currently stored in the disk directory. 
+
+deleteFile(): deletes a file by finding its directory entry, freeing the disk sectors assigned to it in the disk map, and marking the directory entry as available.
+
+writeFile(): creates a new file by finding an available directory entry and free disk sectors. Stores the file contents on the disk and updates the directory and map to keep track of the allocated space.
+
+del command: allows users to delete a file 
+
+copy command: allows users to copy a file to another filename without deleting the original. It uses the existing file reading and writing system calls.
+
+create command: allows users to create a text file by entering lines of text until an empty line is entered. The collected text is then saved using the file-writing function.
+

@@ -22,6 +22,14 @@ void launchProgram(int);
 void makeTimerInterrupt();
 void returnFromTimer(int, int);
 
+// process table
+int processActive[8];
+int processStackPointer[8];
+
+// keeps track of the currently running process
+int currentProcess;
+int p;
+
 main()
 {
         char shellBuffer[13312]; // max file size
@@ -30,6 +38,12 @@ main()
 //      interrupt(0x21,8,"this is a test message","testmg",3);
 //      interrupt(0x21,4,"shell",0,0);
 
+	for(p = 0; p < 8; p++){
+		processActive[p] = 0; 
+		processStackPointer[p] = 0xff00;
+	}
+
+	currentProcess = -1; 
         makeTimerInterrupt();
         interrupt(0x21,4,"shell",0,0);
         return 0;
@@ -280,14 +294,18 @@ void readFile(char *filename, char *buffer, int *sectorRead){
 
 /**
  * @Author Kaitlyn
+ *  Cecilia (for Project E)
 **/
 void executeProgram(char *programName){
 	// interrupt(0x21,3,"messag", fileBuffer, &sectorsRead);
 
 	int i; // loop var
+	int j; // loop var
 	char name[6]; // "messag" but for unknown program
 	char programBuffer[13312]; // programBuffer
 	int sectorsRead;
+	int segment;
+	int dataseg;
 
 	// find the right name to search
 
@@ -310,17 +328,56 @@ void executeProgram(char *programName){
 		return;
 	}
 
-	// copy the buffer into 0x2000
-	for(i=0; i<13312; i++)
+	//set data segment to the kernels data segment, because the process table variables are global 
+	// and stored in the kernels memory
+	dataseg = setKernelDataSegment();
+
+
+	//search process table for an available entry	
+	for(i=0; i<8; i++){
+		if(processActive[i] == 0){
+			break; //found available process entry
+		}
+	}	
+	
+	//restore the original data segment
+	restoreDataSegment(dataseg);
+
+	//check if all process slots are being used
+	if(i == 8){
+		return;
+	}
+
+	//calculate the segment where the new program will be loaded
+	
+	segment = (i + 2) * 0x1000;
+	
+
+	// copy the program from the buffer into new segment
+	//each byte is copied into the new process's memory
+	for(j=0; j<13312;j++)
 	{
 		// putInMemory(targetSegment, startAddress+i, message[i])
 		// targetSegment = where in memory
 		// startAddress = offset
-		putInMemory(0x2000, 0x0000+i, programBuffer[i]);
+		putInMemory(segment, 0x0000+j, programBuffer[j]);
 	}
+	//launchProgram(0x2000);
 
-	// launch program
-	launchProgram(0x2000);
+	//prepares the program for execution
+	initializeProgram(segment);
+	//switch data seg to the kernel data segment again so we can acess the global process table vars
+	dataseg = setKernelDataSegment();
+	
+	//mark this process table entry as active
+	//1 means process is now loaded and ready to be scheduled
+	processActive[i] = 1;
+	//initialize this process's saved stack pointer
+	processStackPointer[i] = 0xff00;
+
+	//rstore the original data segment
+	restoreDataSegment(dataseg);
+
 }
 
 

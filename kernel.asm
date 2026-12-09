@@ -75,6 +75,7 @@ _interrupt21ServiceRoutine:
 	push cx
 	push bx
 	push ax
+	sti
 	call _handleInterrupt21
 	pop ax
 	pop bx

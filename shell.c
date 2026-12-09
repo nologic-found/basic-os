@@ -1,4 +1,5 @@
 /* @author Cecilia, Bradley	 */
+void enableInterrupts();
 int syscall();
 void dir();
 void copy(char*, char*, char*) ;
@@ -15,6 +16,8 @@ int main(){
 	int sectorsRead;	//tracks how many sectors were read
 
 	char test[2]; 		// Testing if this works
+
+	enableInterrupts();
 	while(1){
 
 		j = 0;
@@ -112,7 +115,7 @@ int main(){
 
 		}
 	
-		else if (user_input[0] == 'd' && user_input[1] == 'i' && user_input[2] == 'r' && (user_input[4] == ' ' || user_input[4] == '\0')){
+		else if (user_input[0] == 'd' && user_input[1] == 'i' && user_input[2] == 'r' && (user_input[3] == ' ' || user_input[3] == '\0')){
 			dir();
 		}
 
@@ -224,7 +227,7 @@ int main(){
 
 void dir(){
 	char buffer[512]; // create the buffer
-	char files[512]; // create the file names buffer
+	char files[13312]; // create the file names buffer
 	char numBuff[10]; // temp buffer to hold digits
 
 	int i = 0; // loop var
@@ -242,6 +245,12 @@ void dir(){
 
 	// Read through the whole sector to create the file names
 	for(i = 0; i<512; i+=32){
+		// check if the file was deleted and skip this if it was
+		if(buffer[i] == '\0')
+		{
+			continue;
+		}
+
 		// add an indent
 		for(k = 0; k < 5 ; k++){
 			files[filesCount] = ' ';

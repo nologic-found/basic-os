@@ -38,6 +38,7 @@ main()
 //      interrupt(0x21,8,"this is a test message","testmg",3);
 //      interrupt(0x21,4,"shell",0,0);
 
+
 	for(p = 0; p < 8; p++){
 		processActive[p] = 0; 
 		processStackPointer[p] = 0xff00;
@@ -393,16 +394,21 @@ void executeProgram(char *programName){
 
 void terminate()
 {
-	char shell[6];
-	shell[0] = 's';
-	shell[1] = 'h';
-	shell[2] = 'e';
-	shell[3] = 'l';
-	shell[4] = 'l';
-	shell[5]= '\0';
-	
-	executeProgram(shell);
-	
+//	char shell[6];
+//	shell[0] = 's';
+//	shell[1] = 'h';
+//	shell[2] = 'e';
+//	shell[3] = 'l';
+//	shell[4] = 'l';
+//	shell[5]= '\0';
+//	executeProgram(shell);
+	int dataseg;
+
+	dataseg = setKernelDataSegment();
+	processActive[currentProcess] = 0;
+	restoreDataSegment(dataseg);
+
+	while(1){}
 }
 
 

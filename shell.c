@@ -1,4 +1,4 @@
-/* @author Cecilia, Bradley	 */
+/* @author Cecilia, Bradley, Kaitlyn */
 void enableInterrupts();
 int syscall();
 void dir();

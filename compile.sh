@@ -45,12 +45,6 @@ as86 -o userlib.o userlib.asm
 ld86 -d -o tstpr2 tstpr2.o userlib.o
 ./loadFile tstpr2
 
-#compile and load tstpr3
-bcc -ansi -c -o tstpr3.o tstpr3.c
-as86 -o userlib.o userlib.asm
-ld86 -d -o tstpr3 tstpr3.o userlib.o
-./loadFile tstpr3
-#
 #load in big big
 ./loadFile bigbig.txt
 

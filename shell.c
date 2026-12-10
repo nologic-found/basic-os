@@ -97,15 +97,15 @@ int main(){
 			pid = 0; // will save the pid of launched program
 
 			// copy up to 6 chars of filename from user input
-			while(i < 6 && user_input[i+5] != '\0'){
-				filename1[i] = user_input[i+5];
+			while(i < 6 && user_input[i+6] != '\0'){
+				filename1[i] = user_input[i+6];
 				i++;
 			}
 
 			filename1[i] = '\0'; 	//add null terminator to filename
 
 			//make sure filename contains exactly 6 chars
-			if(user_input[11] != '\0' || user_input[10] == '\0'){
+			if(user_input[12] != '\0' || user_input[11] == '\0'){
 				syscall(0, "File not found. Filename must be the first 6 characters of the file. \r\n");
 			}
 

@@ -13,10 +13,11 @@ void handleInterrupt21(int, int, int, int);
 void deleteFile(char *);
 void readFile(char *, char *, int *);
 void writeFile(char *, char *, int);
-void executeProgram(char *);
+void executeProgdam(char *, int *);
 void terminate();
 void handleTimerInterrupt(int, int);
 void killProcess(int);
+void waitPid(int);
 
 void putInMemory(int, int, char);
 void launchProgram(int);
@@ -26,7 +27,7 @@ void returnFromTimer(int, int);
 // process table
 int processActive[8];
 int processStackPointer[8];
-
+int processWaitingOn[8];
 // keeps track of the currently running process
 int currentProcess;
 int p;
@@ -43,6 +44,7 @@ main()
 	for(p = 0; p < 8; p++){
 		processActive[p] = 0; 
 		processStackPointer[p] = 0xff00;
+		processWaitingOn[p] = -1; // a 0 here would refer to the shell pid
 	}
 
 	currentProcess = -1; 
@@ -220,7 +222,7 @@ void handleInterrupt21(int ax, int bx, int cx, int dx)
 	}
 	else if (ax == 4)
 	{
-		executeProgram((char *)bx);
+		executeProgram((char *)bx, (int *)cx);
 	}
 	else if (ax == 5)
 	{
@@ -242,6 +244,10 @@ void handleInterrupt21(int ax, int bx, int cx, int dx)
 	else if(ax == 9)
 	{
 		killProcess(bx);
+	}
+	else if(ax == 10)
+	{
+		waitPid(bx);
 	}
 	else
 	{
@@ -311,10 +317,10 @@ void readFile(char *filename, char *buffer, int *sectorRead){
 }
 
 /**
- * @Author Kaitlyn
+ * @Author Kaitlyn, Brad
  *  Cecilia (for Project E)
 **/
-void executeProgram(char *programName){
+void executeProgram(char *programName, int* pid){
 	// interrupt(0x21,3,"messag", fileBuffer, &sectorsRead);
 
 	int i; // loop var
@@ -398,15 +404,14 @@ void executeProgram(char *programName){
 	//rstore the original data segment
 	restoreDataSegment(dataseg);
 
+	// get back the pid of parent
+	*pid = i; 
 }
 
 
 /**
- * @Author Kaitlyn
+ * @Author Kaitlyn, Brad
 **/
-
-
-
 void terminate()
 {
 //	char shell[6];
@@ -417,10 +422,18 @@ void terminate()
 //	shell[4] = 'l';
 //	shell[5]= '\0';
 //	executeProgram(shell);
-	int dataseg;
+	int dataseg, i;
 
 	dataseg = setKernelDataSegment();
-	processActive[currentProcess] = 0;
+
+	for (i = 0; i < 8; i++) { 
+		if (processActive[i] == 2 && processWaitingOn[i] == currentProcess){
+			processWaitingOn[i]=-1;
+			processActive[i] = 1;
+		}
+	}
+
+	processActive[currentProcess] = 0; // set current process to inactive
 	restoreDataSegment(dataseg);
 
 	while(1){}
@@ -633,17 +646,46 @@ void handleTimerInterrupt(int segment, int sp)
 
 }
 
+/**
+ * Author Brad
+ */
 void killProcess(int process_id)
 {
-	int dataseg;
+	int dataseg, i;
 	dataseg = setKernelDataSegment();
 
 	if (process_id>=0 && process_id <= 7)
 	{
-		processActive[process_id] = 0;
+		for (i = 0; i < 8; i++) { 
+			if (processActive[i] == 2 && processWaitingOn[i] == currentProcess){
+				processWaitingOn[i]=-1;
+				processActive[i] = 1;
+			}
+		}
+
+		processActive[process_id] = 0; // make process inactive
+
+	}else{
+		printString("pid should be between 0 and 7\r\n");
 	}
 
 	restoreDataSegment(dataseg);
 }
 
+/**
+ * Author Brad
+ */
+void waitPid(int process_id){
+	int dataseg;
+	dataseg = setKernelDataSegment();
+
+	if (process_id>=0 && process_id <= 7)
+	{
+		// set current pid to waiting
+		processActive[currentProcess] = 2;
+		processWaitingOn[currentProcess] = process_id;
+	}
+
+	restoreDataSegment(dataseg);
+}
 

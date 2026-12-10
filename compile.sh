@@ -71,7 +71,8 @@ while getopts ":v" option; do
 			# remove -enable-kvm flag to run as emulation. I think that should allow you 
 			# to inspect stuff like the regiters. It will also drop the warning:
 			# qemu-system-x86_64: warning: host doesn't support requested feature: CPUID.80000001H:ECX.svm [bit 2]
-			qemu-system-x86_64 -drive file=diskc.img,format=raw,if=ide -enable-kvm
+			qemu-system-x86_64 -drive file=diskc.img,format=raw,if=ide -enable-kvm &
+			exit 0
 	esac
 done
 

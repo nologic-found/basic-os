@@ -550,6 +550,7 @@ void help()
 	syscall(0, "\ttype <file>         - Print contents of a file\r\n", 0, 0);
 	syscall(0, "\tdel <file>          - Delete a file from disk\r\n", 0, 0);
 	syscall(0, "\texec <file>         - Load and run a program\r\n", 0, 0);
+	syscall(0, "\texecb <file>        - Load and run a program, but will wait for process to end first\r\n", 0, 0);
 	syscall(0, "\tcreate <file>       - Create a new text file\r\n", 0, 0);
 	syscall(0, "\tcopy <src> <dest>   - Copy a file to a new file\r\n", 0, 0);
 	syscall(0, "\tkill <number>       - Kill process\r\n", 0, 0);

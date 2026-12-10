@@ -84,9 +84,14 @@ int main(){
 		}
 
 		//checks whether user entered "exec" command
+		/**
+		 * This is the exec blocking (execb ). User won't be able interact with shell,
+		 * for non blocking, use regular (exec)
+		 *
+		 */
 		else if(user_input[0] == 'e' && user_input[1] == 'x' && 
-				user_input[2] == 'e' && user_input[3] == 'c' && 
-			   (user_input[4] == ' ' || user_input[4] == '\0' )){
+				user_input[2] == 'e' && user_input[3] == 'c' && user_input[4] == 'b' &&
+			   (user_input[5] == ' ' || user_input[5] == '\0' )){
 
 			i = 0; 	//reset counter
 			pid = 0; // will save the pid of launched program
@@ -122,6 +127,41 @@ int main(){
 
 		}
 	
+		else if(user_input[0] == 'e' && user_input[1] == 'x' && 
+				user_input[2] == 'e' && user_input[3] == 'c' && 
+			   (user_input[4] == ' ' || user_input[4] == '\0' )){
+
+			i = 0; 	//reset counter
+
+			// copy up to 6 chars of filename from user input
+			while(i < 6 && user_input[i+5] != '\0'){
+				filename1[i] = user_input[i+5];
+				i++;
+			}
+
+			filename1[i] = '\0'; 	//add null terminator to filename
+
+			//make sure filename contains exactly 6 chars
+			if(user_input[11] != '\0' || user_input[10] == '\0'){
+				syscall(0, "File not found. Filename must be the first 6 characters of the file. \r\n");
+			}
+
+			else{
+				//read the program  that user entered into buffer
+				syscall(3, filename1, buffer, &sectorsRead);
+
+				// checks if program was found, if so then executes program
+				if(sectorsRead > 0){
+					syscall(4, filename1, &pid, 0); // execute and save pid
+				}
+
+				// error if program not found
+				else {
+			  		syscall(0, "File not found.\r\n");
+				}
+			}
+
+		}
 		else if (user_input[0] == 'd' && user_input[1] == 'i' && 
 				 user_input[2] == 'r' && (user_input[3] == ' ' || user_input[3] == '\0')){
 			dir();
@@ -499,6 +539,7 @@ void create(char *filename, char *buffer)
 		buffer[i] = '\0';
 	}
 
+	/* writes file*/
 	syscall(8, buffer, filename, sectors);
 }
 

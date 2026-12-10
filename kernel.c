@@ -139,20 +139,23 @@ void readString(char *line)
 		}
 		if (key_pressed == backspace)
 		{
-			if (i > 0)
+			// check that we don't overwrite the shell prompt
+			if (i > 0) /* without this, line[-1] could corrupt nearby local variables*/
 			{
+				/* backspace character only move the cursor to the left*/
 				i--;
-				printChar(backspace);
-				printChar(empty_space);
-				printChar(backspace);
+				// example: doinh to doing
+				printChar(backspace);	/* doin|h  cursor moves to the left*/	
+				printChar(empty_space); /* doin | empty space is added*/
+				printChar(backspace); /* doin| move the cursor once more to the left*/
 			}
 			continue;
 		}
 		if (key_pressed == enter_key)
 		{
-			line[i]= end_of_string;
-			printChar(13); // /r
-			printChar(10); // /n
+			line[i]= end_of_string; // store the null terminator but only prints \r and \n
+			printChar(13); // \r
+			printChar(10); // \n
 		}
 		break;
 	}

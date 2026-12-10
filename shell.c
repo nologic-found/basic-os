@@ -5,6 +5,7 @@ void dir();
 void copy(char*, char*, char*) ;
 void create(char *, char *);
 void help();
+void kill(int);
 int mod(int, int);
 
 int main(){
@@ -14,6 +15,7 @@ int main(){
 	char user_input[100];   //stores command entered by user
 	int i = 0;    		//loop counter for getting the filename from user_input
 	int j = 0;		//loop counter for clearing arrays
+	int pid = 0;
 	int sectorsRead;	//tracks how many sectors were read
 
 	char test[2]; 		// Testing if this works
@@ -45,8 +47,9 @@ int main(){
 
 
 		//checks if the user entered 'type' command
-		if(user_input[0] == 't' && user_input[1] == 'y' &&
-		user_input[2] == 'p' && user_input[3] == 'e' && (user_input[4] == ' '|| user_input[4] == '\0')) {
+		if( user_input[0] == 't' && user_input[1] == 'y' &&
+			user_input[2] == 'p' && user_input[3] == 'e' && 
+		   (user_input[4] == ' '|| user_input[4] == '\0')) {
 
 			i = 0;		//reset counter
 
@@ -81,8 +84,9 @@ int main(){
 		}
 
 		//checks whether user entered "exec" command
-		else if(user_input[0] == 'e' && user_input[1] == 'x' &&
-		user_input[2] == 'e' && user_input[3] == 'c' && (user_input[4] == ' ' || user_input[4] == '\0' )){
+		else if(user_input[0] == 'e' && user_input[1] == 'x' && 
+				user_input[2] == 'e' && user_input[3] == 'c' && 
+			   (user_input[4] == ' ' || user_input[4] == '\0' )){
 
 			i = 0; 	//reset counter
 
@@ -116,12 +120,14 @@ int main(){
 
 		}
 	
-		else if (user_input[0] == 'd' && user_input[1] == 'i' && user_input[2] == 'r' && (user_input[3] == ' ' || user_input[3] == '\0')){
+		else if (user_input[0] == 'd' && user_input[1] == 'i' && 
+				 user_input[2] == 'r' && (user_input[3] == ' ' || user_input[3] == '\0')){
 			dir();
 		}
 
-		else if (user_input[0] == 'c' && user_input[1] == 'o' && user_input[2] == 'p' && user_input[3] == 'y' &&
-			(user_input[4] == ' ' || user_input[4] == '\0')){
+		else if (user_input[0] == 'c' && user_input[1] == 'o' && 
+				 user_input[2] == 'p' && user_input[3] == 'y' &&
+			 	(user_input[4] == ' ' || user_input[4] == '\0')){
 			
 			j = 5; /* Start after "copy "*/
 			while (user_input[j] == ' ')
@@ -191,11 +197,40 @@ int main(){
 			/* Execute the create command (validates empty filename inside create) */
 			create(filename1, buffer);
 		}
-		else if (user_input[0] == 'h' && user_input[1] == 'e' && user_input[2] == 'l' && user_input[3] == 'p' && (user_input[4] == ' ' || user_input[4] == '\0')){
+
+		else if (user_input[0] == 'h' && user_input[1] == 'e' && 
+				 user_input[2] == 'l' && user_input[3] == 'p' && 
+				(user_input[4] == ' ' || user_input[4] == '\0')){
 			help();
 		}
 
-		else if (user_input[0] == 'd' && user_input[1] == 'e' && user_input[2] == 'l' && (user_input[3] == ' ' || user_input[3] == '\0')){
+		else if (user_input[0] == 'k' && user_input[1] == 'i' && 
+				 user_input[2] == 'l' && user_input[3] == 'l' && 
+				(user_input[4] == ' ' || user_input[4] == '\0')){
+
+			/* Start after "kill " and skip any extra spaces before the the process id*/
+			j = 5;
+			while (user_input[j] == ' ')
+			{
+				j++;
+			}
+			
+			/* check for the specific range of pid allowed and
+			   makes sure that char right after space is null terminator or space
+			*/
+			if (user_input[j]>= '0' && user_input[j] <= '7' && 
+			   (user_input[j+1] != '\0' || user_input[j+1] != ' '))
+			{
+				pid = user_input[j]-'0'; // converts char to int
+				kill(pid);
+			}
+			else{
+				syscall(0, "id should be between 0 and 7\r\n",0, 0);
+			}
+		}
+
+		else if (user_input[0] == 'd' && user_input[1] == 'e' && 
+				 user_input[2] == 'l' && (user_input[3] == ' ' || user_input[3] == '\0')){
 
 			i = 0;		//reset counter
 
@@ -474,7 +509,14 @@ void help()
 	syscall(0, "\texec <file>         - Load and run a program\r\n", 0, 0);
 	syscall(0, "\tcreate <file>       - Create a new text file\r\n", 0, 0);
 	syscall(0, "\tcopy <src> <dest>   - Copy a file to a new file\r\n", 0, 0);
+	syscall(0, "\tkill <number>       - Kill process\r\n", 0, 0);
 	syscall(0, "\thelp                - Display this list of commands\r\n", 0, 0);
+}
+
+void kill(int process_id)
+{
+	// killProcess
+	syscall(9, process_id, 0,0);
 }
 
 int mod(int a, int b){

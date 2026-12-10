@@ -16,6 +16,7 @@ void writeFile(char *, char *, int);
 void executeProgram(char *);
 void terminate();
 void handleTimerInterrupt(int, int);
+void killProcess(int);
 
 void putInMemory(int, int, char);
 void launchProgram(int);
@@ -45,8 +46,8 @@ main()
 	}
 
 	currentProcess = -1; 
-        interrupt(0x21,4,"shell",0,0);
-        makeTimerInterrupt();
+    interrupt(0x21,4,"shell",0,0);
+    makeTimerInterrupt();
 
 	while(1){}
         return 0;
@@ -237,6 +238,10 @@ void handleInterrupt21(int ax, int bx, int cx, int dx)
 	{
 
 		writeFile((char *)bx, (char *)cx, dx);
+	}
+	else if(ax == 9)
+	{
+		killProcess(bx);
 	}
 	else
 	{
@@ -583,7 +588,7 @@ void handleTimerInterrupt(int segment, int sp)
 
 	if(currentProcess != -1)
 	{
-		// save the outging stack pointer 
+		// save the outgoing stack pointer 
 		processStackPointer[currentProcess] = sp;
 	}
 
@@ -628,14 +633,17 @@ void handleTimerInterrupt(int segment, int sp)
 
 }
 
+void killProcess(int process_id)
+{
+	int dataseg;
+	dataseg = setKernelDataSegment();
 
+	if (process_id>=0 && process_id <= 7)
+	{
+		processActive[process_id] = 0;
+	}
 
-
-
-
-
-
-
-
+	restoreDataSegment(dataseg);
+}
 
 

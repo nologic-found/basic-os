@@ -13,7 +13,7 @@ void handleInterrupt21(int, int, int, int);
 void deleteFile(char *);
 void readFile(char *, char *, int *);
 void writeFile(char *, char *, int);
-void executeProgdam(char *, int *);
+void executeProgram(char *, int *);
 void terminate();
 void handleTimerInterrupt(int, int);
 void killProcess(int);
@@ -428,7 +428,7 @@ void terminate()
 
 	for (i = 0; i < 8; i++) { 
 		if (processActive[i] == 2 && processWaitingOn[i] == currentProcess){
-			processWaitingOn[i]=-1;
+			processWaitingOn[i]=-1; // process is no longer waiting
 			processActive[i] = 1;
 		}
 	}
@@ -649,21 +649,22 @@ void handleTimerInterrupt(int segment, int sp)
 /**
  * Author Brad
  */
-void killProcess(int process_id)
+void killProcess(int finished_pid)
 {
 	int dataseg, i;
 	dataseg = setKernelDataSegment();
 
-	if (process_id>=0 && process_id <= 7)
+	if (finished_pid>=0 && finished_pid <= 7)
 	{
+		// wakes up any process that is waiting on finished pid	
 		for (i = 0; i < 8; i++) { 
-			if (processActive[i] == 2 && processWaitingOn[i] == currentProcess){
+			if (processActive[i] == 2 && processWaitingOn[i] == finished_pid){
 				processWaitingOn[i]=-1;
 				processActive[i] = 1;
 			}
 		}
 
-		processActive[process_id] = 0; // make process inactive
+		processActive[finished_pid] = 0; // make process inactive
 
 	}else{
 		printString("pid should be between 0 and 7\r\n");
@@ -679,11 +680,18 @@ void waitPid(int process_id){
 	int dataseg;
 	dataseg = setKernelDataSegment();
 
-	if (process_id>=0 && process_id <= 7)
+	// check for valid pid and 
+	if (process_id>=0 && process_id <= 7 && 
+		process_id != currentProcess && processActive[process_id] != 0)
 	{
 		// set current pid to waiting
 		processActive[currentProcess] = 2;
 		processWaitingOn[currentProcess] = process_id;
+	
+		while(processActive[currentProcess] == 2){
+			// just wait, do nothing until terminate() or killProcess
+			// set active process to 1 again
+		}
 	}
 
 	restoreDataSegment(dataseg);

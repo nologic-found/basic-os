@@ -89,7 +89,7 @@ int main(){
 			   (user_input[4] == ' ' || user_input[4] == '\0' )){
 
 			i = 0; 	//reset counter
-			int pid = 0; // will save the pid of launched program
+			pid = 0; // will save the pid of launched program
 
 			// copy up to 6 chars of filename from user input
 			while(i < 6 && user_input[i+5] != '\0'){
@@ -110,8 +110,8 @@ int main(){
 
 				// checks if program was found, if so then executes program
 				if(sectorsRead > 0){
-					syscall(4, filename1, &pid); // execute and save pid
-					syscall(10, pid); // wait on program
+					syscall(4, filename1, &pid, 0); // execute and save pid
+					syscall(10, pid, 0, 0); // wait on program
 				}
 
 				// error if program not found
@@ -221,7 +221,7 @@ int main(){
 			   makes sure that char right after space is null terminator or space
 			*/
 			if (user_input[j]>= '0' && user_input[j] <= '7' && 
-			   (user_input[j+1] != '\0' || user_input[j+1] != ' '))
+			   (user_input[j+1] == '\0' || user_input[j+1] == ' '))
 			{
 				pid = user_input[j]-'0'; // converts char to int (for 0: 48-48 ... for 7: 55-48)
 				kill(pid);

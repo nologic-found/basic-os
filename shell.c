@@ -4,6 +4,7 @@ int syscall();
 void dir();
 void copy(char*, char*, char*) ;
 void create(char *, char *);
+void help();
 int mod(int, int);
 
 int main(){
@@ -189,6 +190,9 @@ int main(){
 
 			/* Execute the create command (validates empty filename inside create) */
 			create(filename1, buffer);
+		}
+		else if (user_input[0] == 'h' && user_input[1] == 'e' && user_input[2] == 'l' && user_input[3] == 'p' && (user_input[4] == ' ' || user_input[4] == '\0')){
+			help();
 		}
 
 		else if (user_input[0] == 'd' && user_input[1] == 'e' && user_input[2] == 'l' && (user_input[3] == ' ' || user_input[3] == '\0')){
@@ -459,6 +463,18 @@ void create(char *filename, char *buffer)
 	}
 
 	syscall(8, buffer, filename, sectors);
+}
+
+void help()
+{
+	syscall(0, "List of commands:\r\n", 0, 0);
+	syscall(0, "\tdir                 - List all files in directory\r\n", 0, 0);
+	syscall(0, "\ttype <file>         - Print contents of a file\r\n", 0, 0);
+	syscall(0, "\tdel <file>          - Delete a file from disk\r\n", 0, 0);
+	syscall(0, "\texec <file>         - Load and run a program\r\n", 0, 0);
+	syscall(0, "\tcreate <file>       - Create a new text file\r\n", 0, 0);
+	syscall(0, "\tcopy <src> <dest>   - Copy a file to a new file\r\n", 0, 0);
+	syscall(0, "\thelp                - Display this list of commands\r\n", 0, 0);
 }
 
 int mod(int a, int b){

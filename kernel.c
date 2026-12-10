@@ -77,6 +77,16 @@ void printString(char *chars)
 //		interrupt(0x10, ax, 0, 0, 0);
 //		i++;
 
+		// Without this if statement, \t will be interprated as 0
+		if (chars[i] == '\t'){
+			printChar(' ');
+			printChar(' ');
+			printChar(' ');
+			printChar(' ');
+
+		i++;
+		continue;
+		}
 		printChar(chars[i]);
 		i++;
 

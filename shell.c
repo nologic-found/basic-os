@@ -105,11 +105,11 @@ int main(){
 			filename1[i] = '\0'; 	//add null terminator to filename
 
 			//make sure filename contains exactly 6 chars
-			if(user_input[12] != '\0' || user_input[11] == '\0'){
-				syscall(0, "File not found. Filename must be the first 6 characters of the file. \r\n");
-			}
+			// if(user_input[12] != '\0' || user_input[11] == '\0'){
+			// 	syscall(0, "File not found. Filename must be the first 6 characters of the file. \r\n");
+			// }
 
-			else{
+			// else{
 				//read the program  that user entered into buffer
 				syscall(3, filename1, buffer, &sectorsRead);
 
@@ -123,7 +123,7 @@ int main(){
 				else {
 			  		syscall(0, "File not found.\r\n");
 				}
-			}
+			// }
 
 		}
 	
@@ -142,11 +142,11 @@ int main(){
 			filename1[i] = '\0'; 	//add null terminator to filename
 
 			//make sure filename contains exactly 6 chars
-			if(user_input[11] != '\0' || user_input[10] == '\0'){
-				syscall(0, "File not found. Filename must be the first 6 characters of the file. \r\n");
-			}
+			// if(user_input[11] != '\0' || user_input[10] == '\0'){
+			// 	syscall(0, "File not found. Filename must be the first 6 characters of the file. \r\n");
+			// }
 
-			else{
+			// else{
 				//read the program  that user entered into buffer
 				syscall(3, filename1, buffer, &sectorsRead);
 
@@ -159,7 +159,7 @@ int main(){
 				else {
 			  		syscall(0, "File not found.\r\n");
 				}
-			}
+			//}
 
 		}
 		else if (user_input[0] == 'd' && user_input[1] == 'i' && 
